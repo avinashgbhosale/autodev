@@ -1,0 +1,39 @@
+services:
+  sandbox-image:
+    build: ./sandbox
+    image: autodev-sandbox:latest
+    entrypoint: ["true"]
+    restart: "no"
+
+  backend:
+    build: ./backend
+    environment:
+      DATA_DIR: /data
+      SANDBOX_IMAGE: autodev-sandbox:latest
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://integrate.api.nvidia.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-nvidia/nemotron-3.5-lightning-30b-a3b}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GIT_AUTHOR_NAME: ${GIT_AUTHOR_NAME:-Autodev Agent}
+      GIT_AUTHOR_EMAIL: ${GIT_AUTHOR_EMAIL:-autodev@users.noreply.github.com}
+      MAX_STEPS: ${MAX_STEPS:-60}
+      COMMAND_TIMEOUT: ${COMMAND_TIMEOUT:-180}
+      SANDBOX_MEMORY: ${SANDBOX_MEMORY:-2g}
+    volumes:
+      - autodev-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      sandbox-image:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${PORT:-3000}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  autodev-data:
