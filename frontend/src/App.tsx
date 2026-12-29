@@ -94,7 +94,8 @@ const TOOL_LABEL: Record<string, string> = {
 };
 
 function Linked({ text }: { text: string }) {
-  const parts = text.split(/(https?:\/\/[^\s)]+)/g);
+  // stop at Markdown and sentence punctuation that follows a URL
+  const parts = text.split(/(https?:\/\/[^\s<>"'`)\]*]*[^\s<>"'`)\]*.,;:!?])/g);
   return (
     <>
       {parts.map((part, i) =>
